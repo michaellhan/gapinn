@@ -247,18 +247,6 @@ Where R represents the residuals of the respective RANS equations.
 
 Special thanks to the JHU Turbulence Database team for providing high-quality benchmark data for turbulent flow research.
 
-## 📄 Citation
-
-If you use this code in your research, please cite:
-```bibtex
-@misc{gapinn2024,
-  title={GA-PINN for Turbulent Channel Flow: First Implementation of Generative Adversarial Physics-Informed Neural Networks},
-  author={[Team Members]},
-  year={2024},
-  url={https://github.com/[repository-url]}
-}
-```
-
 ## 📜 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
