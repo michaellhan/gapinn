@@ -241,7 +241,7 @@ Where R represents the residuals of the respective RANS equations.
 
 ## 👥 Team & Acknowledgments
 
-**Research Team**: Advanced Fluid Dynamics & Machine Learning Group  
+**Research Team**: BU RISE Data Science Practicum Group: Rui Jerry Huang, Matthew Dyson, Alicia Gu, Michael Han
 **Data Source**: Johns Hopkins Turbulence Database  
 **Computing Resources**: Boston University computing cluster  
 
