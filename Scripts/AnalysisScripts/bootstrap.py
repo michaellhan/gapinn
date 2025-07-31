@@ -1,0 +1,82 @@
+import argparse
+import numpy as np
+import pandas as pd
+from scipy import stats
+import torch
+class Generator(nn.Module):
+    def __init__(self):  
+        super(Generator, self).__init__()
+        self.main = nn.Sequential(
+            nn.Linear(4, 16), # takes in x, y, z, (t-t0)
+            nn.Tanh(), # PINNs like tanh over relu
+            nn.Linear(16, 8),
+            nn.Tanh(),
+            nn.Linear(8, 4) # returns u', v', w', p'
+        )
+    def forward(self, x):
+        return self.main(x)
+def rmse(y_true, y_pred):
+    return torch.sqrt(torch.mean((y_pred - y_true) ** 2))
+def phyloss(dataf, model):
+    contloss_list = []
+    xloss_list = []
+    yloss_list = []
+    zloss_list = []
+    Re = 20000
+    for i in range(len(dataf)):
+            jacobian = torch.autograd.functional.jacobian(model, dataf[i])
+            contloss_list.append((jacobian[0][0] + jacobian[1][1] + jacobian[2][2]) ** 2)
+            xhess = torch.autograd.functional.hessian(lambda x :model(x)[0], dataf[i])
+            yhess = torch.autograd.functional.hessian(lambda x :model(x)[1], dataf[i])
+            zhess = torch.autograd.functional.hessian(lambda x :model(x)[2], dataf[i])
+            xloss_list.append(1/len(dataf) * (jacobian[0][3] + dataf[i][0] * jacobian[0][0] + 
+                                                dataf[i][1] * jacobian[0][1] + dataf[i][2] * jacobian[0][2] 
+                                                + jacobian[3][0] - 1/Re * (
+                                                    xhess[0][0] + xhess[1][1] + xhess[1][1]
+                                                )) ** 2)
+            yloss_list.append(1/len(dataf) * (jacobian[1][3] + dataf[i][0] * jacobian[1][0] + 
+                                                dataf[i][1] * jacobian[1][1] + dataf[i][2] * jacobian[1][2] 
+                                                + jacobian[3][1] - 1/Re * (
+                                                    yhess[0][0] + yhess[1][1] + yhess[2][2]
+                                                )) ** 2)
+            zloss_list.append(1/len(dataf) * (jacobian[2][3] + dataf[i][0] * jacobian[2][0] + 
+                                                dataf[i][1] * jacobian[2][1] + dataf[i][2] * jacobian[2][2] 
+                                                + jacobian[3][2] - 1/Re * (
+                                                    zhess[0][0] + zhess[1][1] + zhess[2][2]
+                                                )) ** 2)
+    xloss_tensor = torch.tensor(xloss_list, requires_grad= True)
+    countloss_tensor = torch.tensor(contloss_list, requires_grad= True)
+    yloss_tensor = torch.tensor(yloss_list, requires_grad= True)
+    zloss_tensor = torch.tensor(zloss_list, requires_grad= True)
+    return countloss_tensor.sum() + xloss_tensor.sum() + yloss_tensor.sum() + zloss_tensor.sum()
+parser = argparse.ArgumentParser(description="parserarg")
+parser.add_argument("--size", type = int, help = "How large it is")
+parser.add_argument("--model", type = str, help = "Which model to use")
+parser.add_argument("--dataset", type = str, help = "Which dataset to pull data from")
+parser.add_argument("--CL", type = float, help = "Confidence Level")
+parser.add_argument("--device", type = str, help = "What device")
+args = parser.parse_args()
+df = pd.read_csv(args.dataset)
+df = df.sample(n = args.size)
+input = df[['x', 'y', 'z', 't']]
+output = df[['u', 'v', 'w', 'p']]
+input_tensor = torch.tensor(input.values, dtype=torch.float32)
+output_tensor = torch.tensor(output.values, dtype=torch.float32)
+model = Generator()
+model.to(args.device)
+model.load_state_dict(torch.load(args.model))
+rse = []
+phyl = []
+for i in range(args.size):
+    k = model(input_tensor[i])
+    rse.append(rmse(output_tensor[i], k).item())
+    phyl.append(phyloss(k, model).item())
+rmean = np.mean(rse)
+pmean = np.mean(phyl)
+rsem = stats.sem(rse)
+psem = stats.sem(phyl)
+rci = stats.t.interval(args.CL, df=args.size-1, loc=rmean, scale=rsem)
+pci = stats.t.interval(args.CL, df=args.size-1, loc=pmean, scale=psem)
+print(rci)
+print(pci)
+#81 lines, of which ~20 are not ctrl c+v'd, rawr~
