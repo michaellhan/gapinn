@@ -258,6 +258,10 @@ clean_pvals = clean_pvals + [
         v.detach().cpu().item() if isinstance(v, torch.Tensor) else float(v)
         for v in pvals
     ]
+#failsafe
+print(clean_rvals)
+print(clean_pvals)
+#end failsafe
 r = ' '.join(my_list)
 p = ' '.join(my_list)
 with open("what.txt", "a") as file:
