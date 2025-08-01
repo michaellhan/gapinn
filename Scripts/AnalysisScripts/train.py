@@ -1,3 +1,4 @@
+import argparse
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -6,6 +7,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 import math
 import pandas as pd
+
+parser = argparse.ArgumentParser(description="parserarg")
+parser.add_argument("--funky", action="store_true", help="Do funky alpha")
+parser.add_argument("--GA", action = "store_true", help = "Do GA")
+parser.add_argument("--PW", action = "store_true", help = "Do PW")
+parser.add_argument("--file", type = str, help = "What to write to")
+parser.add_argument("--label", type = str, help = "Label")
+args = parser.parse_args()
 class Generator(nn.Module):
     def __init__(self):  
         super(Generator, self).__init__()
@@ -18,6 +27,7 @@ class Generator(nn.Module):
         )
     def forward(self, x):
         return self.main(x)
+
 class Discriminator(nn.Module):
     def __init__(self):
         super(Discriminator, self).__init__()
@@ -31,6 +41,7 @@ class Discriminator(nn.Module):
         )
     def forward(self, x):
         return self.main(x)
+
 class DiscriminatorLoss(nn.Module): 
     def __init__(self):
         super(DiscriminatorLoss, self).__init__()
@@ -39,6 +50,7 @@ class DiscriminatorLoss(nn.Module):
         real_loss = -torch.log(probr).sum()  # Loss for real samples
         fake_loss = -torch.log((1 - probg)).sum()  # Loss for fake samples
         return real_loss + fake_loss
+
 class GeneratorLoss(nn.Module): 
     def __init__(self):
         super(GeneratorLoss, self).__init__()
@@ -51,11 +63,11 @@ class GeneratorLoss(nn.Module):
 df = pd.read_csv('../../Data/AnalysisData/training5x5.csv')
 input = df[['x', 'y', 'z', 't']]
 output = df[['u', 'v', 'w', 'p']]
-input.head()
+#input.head()
 
 input_tensor = torch.tensor(input.values, dtype=torch.float32)
 output_tensor = torch.tensor(output.values, dtype=torch.float32)
-print(input_tensor[0])
+#print(input_tensor[0])
 
 tester = pd.read_csv('../../Data/AnalysisData/testing5x5.csv')
 testinput = tester[['x','y','z','t']]
@@ -186,13 +198,13 @@ opt_G = torch.optim.Adam(generator.parameters(), lr=lrate)
 opt_G2 = torch.optim.LBFGS(generator.parameters(), lr=lrate, max_iter=20)
 opt_D = torch.optim.Adam(discriminator.parameters(), lr=7 * lrate)
 lr_scheduler = torch.optim.lr_scheduler.StepLR(opt_G, step_size=30, gamma=0.875)
-epochs = 250
-alpha = 0.2
+epochs = 50
+alpha = 0.1
 omeg = [1/len(input_tensor) for i in range(len(input_tensor))]
-pw = False
+pw = args.PW
 vals = []
 pvals = []
-ga = True
+ga = args.GA
 e = 0.1
 funky = False
 for i in range(epochs):
@@ -226,47 +238,31 @@ for i in range(epochs):
     vals.append(e)
     pvals.append(phyloss(dataf, generator))
     e = 1.25 * e
+    if (args.funky):
+        if (i%30 == 0 and i!=0):
+            alpha = alpha * 0.8
     if not funky:
         e = 0.1
     else:
         lr_scheduler.step()
-    print(f"After {i} epochs, the rmse on the training dataset is {rmse(output_tensor, generator(input_tensor))} the rmse on the testing dataset is {rmse(testoutput_tensor, generator(testinput_tensor))}")
-
-print(phyloss(generator(testoutput_tensor),generator))
-
-def plot(vals, label):
-    clean_rvals = []
-    clean_rvals = clean_rvals + [
+    #print(f"After {i} epochs, the rmse on the training dataset is {rmse(output_tensor, generator(input_tensor))} the rmse on the testing dataset is {rmse(testoutput_tensor, generator(testinput_tensor))}")
+torch.save(generator.state_dict(), args.file)
+clean_rvals = []
+clean_rvals = clean_rvals + [
         v.detach().cpu().item() if isinstance(v, torch.Tensor) else float(v)
         for v in vals
     ]
-    print(clean_rvals)
-    plt.figure()
-    plt.plot(clean_rvals)
-    plt.title(f"{label} for definetly amazing model")
-    plt.xlabel("epoch")
-    plt.ylabel(f"{label}")
-    plt.show()
-plot(vals, "RMSE")
-plot(pvals, "Physics Loss")
-
-clean_rvalsnparray = np.array(clean_rvals)
-
-clean_rvals_df = pd.DataFrame(clean_rvalsnparray)
-
-clean_rvals_df.to_csv('gapinn_5x5_funky_algo', index = False)
-
-print(rmse(testoutput_tensor, generator(testinput_tensor)))
-
-print(len(input_tensor))
-
-print(generator(input_tensor[0]))
-
-output_tensor[0]
-
-print(torch.autograd.functional.hessian(lambda x :generator(x)[0], input_tensor[0]))
-
-wot = pd.read_csv('first_gather.csv')
-something = wot[wot['u'] == 0]
-something.shape
+clean_pvals = []
+clean_pvals = clean_pvals + [
+        v.detach().cpu().item() if isinstance(v, torch.Tensor) else float(v)
+        for v in pvals
+    ]
+with open("what.txt", "a") as file:
+    file.write(args.label)
+    file.write("\n")
+    file.write(clean_rvals)
+    file.write("\n")
+    file.write("PINN\n")
+    file.write(clean_pvals)
+    file.write("\n")
 
