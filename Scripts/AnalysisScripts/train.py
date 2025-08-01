@@ -7,7 +7,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import math
 import pandas as pd
-
+with open("what.txt", "a") as file:
+    file.write("\n")
 parser = argparse.ArgumentParser(description="parserarg")
 parser.add_argument("--funky", action="store_true", help="Do funky alpha")
 parser.add_argument("--GA", action = "store_true", help = "Do GA")
@@ -177,7 +178,7 @@ def phyloss(dataf, model):
 
 def rmse(y_true, y_pred):
     return torch.sqrt(torch.mean((y_pred - y_true) ** 2))
-
+print("Starting Training")
 generator = Generator()
 discriminator = Discriminator()
 device = torch.device('cuda')
@@ -257,12 +258,14 @@ clean_pvals = clean_pvals + [
         v.detach().cpu().item() if isinstance(v, torch.Tensor) else float(v)
         for v in pvals
     ]
+r = ' '.join(my_list)
+p = ' '.join(my_list)
 with open("what.txt", "a") as file:
     file.write(args.label)
     file.write("\n")
-    file.write(clean_rvals)
+    file.write(r)
     file.write("\n")
     file.write("PINN\n")
-    file.write(clean_pvals)
+    file.write(p)
     file.write("\n")
 
