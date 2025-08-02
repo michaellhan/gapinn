@@ -246,7 +246,7 @@ for i in range(epochs):
         e = 0.1
     else:
         lr_scheduler.step()
-    #print(f"After {i} epochs, the rmse on the training dataset is {rmse(output_tensor, generator(input_tensor))} the rmse on the testing dataset is {rmse(testoutput_tensor, generator(testinput_tensor))}")
+    print(f"After {i} epochs, the rmse on the training dataset is {rmse(output_tensor, generator(input_tensor))} the rmse on the testing dataset is {rmse(testoutput_tensor, generator(testinput_tensor))}")
 torch.save(generator.state_dict(), args.file)
 clean_rvals = []
 clean_rvals = clean_rvals + [
