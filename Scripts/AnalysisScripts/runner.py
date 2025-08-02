@@ -1,2 +1,38 @@
 import subprocess
-subprocess.run(["python", "train.py", "--GA", "--file", "GA2.pth", "--label", "Only Ga"])
+with open("what2.txt", "w") as Fi:
+    Fi.write("")
+with open("CI2.txt", "w") as Fi:
+    Fi.write("GA, PW, Funky\n")
+for G in range(2):
+    for P in range(2):
+        for F in range(2):
+            label = []
+            if(G == 1):
+                label = label.append("GA")
+            if(P == 1):
+                label = label.append("PW")
+            if (F==1):
+                label = label.append("Funky")
+            if(len(label) == 0):
+                label.append("PINN")
+            label = '_'.join(label)
+            label = label + "2"
+            with open("CI2.txt","a") as Fi:
+                if(G==0):
+                    Fi.write("F")
+                else:
+                    Fi.write("T")
+                if(P==0):
+                    Fi.write("F")
+                else:
+                    Fi.write("T")
+                if(F==0):
+                    Fi.write("F")
+                else:
+                    Fi.write("T")
+                Fi.write("\n")
+            f = label + ".pth"
+            subprocess.run(["python", "train.py","--funky", F, "--GA", G, "--PW", P, "--file", f, "--label", label,"--recorder",
+                            "what2.txt"])
+            subprocess.run(["python", "bootstrap.py", "--model", f, "--file", "CI2.txt"])
+subprocess.run(["python", "plotter.py", "--fread", "CI2.txt", "--rw", "rmse_CI2.png", "-pw", "phyloss_CI2.png"])

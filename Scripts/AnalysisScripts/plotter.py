@@ -1,5 +1,11 @@
+import argparse
 import matplotlib.pyplot as plt
 import numpy as np
+parser = argparse.ArgumentParser(description="parserarg")
+parser.add_argument("--fread", type = str, help = "-")
+parser.add_argument("--rw", type = str, help = "-")
+parser.add_argument('--pw', type = str, help = "-")
+args = parser._get_args()
 upper_r = np.array([])
 lower_r = np.array([])
 meanr = np.array([])
@@ -10,7 +16,7 @@ labels = np.array([])
 label = ['GA', 'PW', 'Funky']
 i = 0
 j = 0
-with open("CI.txt", "r") as F:
+with open(args.fread, "r") as F:
     for line in F:
         line = line.strip()
         if(j%3 == 1):
@@ -42,9 +48,9 @@ with open("CI.txt", "r") as F:
 yerr_r = np.vstack((meanr - lower_r, upper_r - meanr))
 plt.errorbar(labels, meanr, yerr=yerr_r, fmt='o', capsize=5, color='black', markersize=6)
 plt.xticks(labels, rotation=-45)
-plt.savefig("rmse_CI.png")
-#plt.show()
+plt.savefig(args.rw)
+plt.show()
 yerr_p = np.vstack((meanp - lower_p, upper_p - meanp))
 plt.errorbar(labels, meanp, yerr=yerr_p, fmt='o', capsize=5, color='black', markersize=6)
 plt.xticks(labels, rotation=-45)
-plt.savefig("physloss_CI.png")
+plt.savefig(args.pw)

@@ -4,6 +4,14 @@ import pandas as pd
 from scipy import stats
 import torch
 import torch.nn as nn
+parser = argparse.ArgumentParser(description="parserarg")
+parser.add_argument("--size", type = int, help = "How large it is", default = 75)
+parser.add_argument("--model", type = str, help = "Which model to use")
+parser.add_argument("--dataset", type = str, help = "Which dataset to pull data from", default = "..\..\Data\AnalysisData\testing5x5.csv")
+parser.add_argument("--CL", type = float, help = "Confidence Level", default = 0.95)
+parser.add_argument("--device", type = str, help = "What device", default="cuda")
+parser.add_argument("--file", type = str, help = "-")
+args = parser.parse_args()
 class Generator(nn.Module):
     def __init__(self):  
         super(Generator, self).__init__()
@@ -49,13 +57,6 @@ def phyloss(dataf, model):
     yloss_tensor = torch.tensor(yloss_list, requires_grad= True)
     zloss_tensor = torch.tensor(zloss_list, requires_grad= True)
     return countloss_tensor.sum() + xloss_tensor.sum() + yloss_tensor.sum() + zloss_tensor.sum()
-parser = argparse.ArgumentParser(description="parserarg")
-parser.add_argument("--size", type = int, help = "How large it is")
-parser.add_argument("--model", type = str, help = "Which model to use")
-parser.add_argument("--dataset", type = str, help = "Which dataset to pull data from")
-parser.add_argument("--CL", type = float, help = "Confidence Level")
-parser.add_argument("--device", type = str, help = "What device")
-args = parser.parse_args()
 df = pd.read_csv(args.dataset)
 df = df.sample(n = args.size)
 input = df[['x', 'y', 'z', 't']]
@@ -80,5 +81,8 @@ rsem = stats.sem(rse)
 psem = stats.sem(phyl)
 rci = stats.t.interval(args.CL, df=args.size-1, loc=rmean, scale=rsem)
 pci = stats.t.interval(args.CL, df=args.size-1, loc=pmean, scale=psem)
-print(rci)
-print(pci)
+with open(args.file, "a") as F:
+    F.write(str(rci))
+    F.write("\n")
+    F.write(str(pci))
+    F.write("\n")

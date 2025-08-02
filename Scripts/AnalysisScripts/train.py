@@ -7,15 +7,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 import math
 import pandas as pd
-with open("what.txt", "a") as file:
-    file.write("\n")
 parser = argparse.ArgumentParser(description="parserarg")
-parser.add_argument("--funky", action="store_true", help="Do funky alpha")
-parser.add_argument("--GA", action = "store_true", help = "Do GA")
-parser.add_argument("--PW", action = "store_true", help = "Do PW")
+parser.add_argument("--funky", type = int, help="Do funky alpha")
+parser.add_argument("--GA", type = int, help = "Do GA")
+parser.add_argument("--PW", type = int, help = "Do PW")
 parser.add_argument("--file", type = str, help = "What to write to")
 parser.add_argument("--label", type = str, help = "Label")
+parser.add_argument("--recorder", type = str, help = "where to record")
 args = parser.parse_args()
+with open(args.recorder, "a") as file:
+    file.write("\n")
 class Generator(nn.Module):
     def __init__(self):  
         super(Generator, self).__init__()
@@ -209,7 +210,7 @@ ga = args.GA
 e = 0.1
 funky = False
 for i in range(epochs):
-    if ga: 
+    if ga == 1: 
         opt_D.zero_grad()
         with torch.no_grad():
             fake_u_detach = generator(input_tensor) 
@@ -233,20 +234,21 @@ for i in range(epochs):
         return loss_G2
     dataf = generator(input_tensor)
     opt_G2.step(closure)
-    if pw:
+    if pw == 1:
         omeg, terminate = update_weights(dataf, output_tensor, e, 0.5, -50, omeg)
     e = rmse(testoutput_tensor, generator(testinput_tensor))
     vals.append(e)
     pvals.append(phyloss(dataf, generator))
     e = 1.25 * e
-    if (args.funky):
+    if (args.funky == 1):
         if (i%30 == 0 and i!=0):
             alpha = alpha * 0.8
     if not funky:
         e = 0.1
     else:
         lr_scheduler.step()
-    print(f"After {i} epochs, the rmse on the training dataset is {rmse(output_tensor, generator(input_tensor))} the rmse on the testing dataset is {rmse(testoutput_tensor, generator(testinput_tensor))}")
+    if (i%5 == 0):
+        print(f"After {i} epochs, the rmse on the training dataset is {rmse(output_tensor, generator(input_tensor))} the rmse on the testing dataset is {rmse(testoutput_tensor, generator(testinput_tensor))}")
 torch.save(generator.state_dict(), args.file)
 clean_rvals = []
 clean_rvals = clean_rvals + [
@@ -262,14 +264,14 @@ clean_pvals = clean_pvals + [
 print(clean_rvals)
 print(clean_pvals)
 #end failsafe
-r = ' '.join(my_list)
-p = ' '.join(my_list)
-with open("what.txt", "a") as file:
+r = str(clean_rvals)
+p = str(clean_pvals)
+with open(args.recorder, "a") as file:
     file.write(args.label)
     file.write("\n")
     file.write(r)
     file.write("\n")
-    file.write("PINN\n")
+    file.write("Phyloss\n")
     file.write(p)
     file.write("\n")
 
