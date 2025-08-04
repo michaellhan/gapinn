@@ -6,13 +6,16 @@ with open("CI2.txt", "w") as Fi:
 for G in range(2):
     for P in range(2):
         for F in range(2):
+            if ((G == 0) and (P==0) and (F==0)):
+                continue
+            print(f"{G} {P} {F}")
             label = []
             if(G == 1):
-                label = label.append("GA")
+                label.append("GA")
             if(P == 1):
-                label = label.append("PW")
+                label.append("PW")
             if (F==1):
-                label = label.append("Funky")
+                label.append("Funky")
             if(len(label) == 0):
                 label.append("PINN")
             label = '_'.join(label)
@@ -32,7 +35,7 @@ for G in range(2):
                     Fi.write("T")
                 Fi.write("\n")
             f = label + ".pth"
-            subprocess.run(["python", "train.py","--funky", F, "--GA", G, "--PW", P, "--file", f, "--label", label,"--recorder",
+            subprocess.run(["python", "train.py","--funky", str(F), "--GA", str(G), "--PW", str(P), "--file", f, "--label", label,"--recorder",
                             "what2.txt"])
             subprocess.run(["python", "bootstrap.py", "--model", f, "--file", "CI2.txt"])
 subprocess.run(["python", "plotter.py", "--fread", "CI2.txt", "--rw", "rmse_CI2.png", "-pw", "phyloss_CI2.png"])

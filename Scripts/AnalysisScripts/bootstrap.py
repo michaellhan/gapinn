@@ -7,10 +7,10 @@ import torch.nn as nn
 parser = argparse.ArgumentParser(description="parserarg")
 parser.add_argument("--size", type = int, help = "How large it is", default = 75)
 parser.add_argument("--model", type = str, help = "Which model to use")
-parser.add_argument("--dataset", type = str, help = "Which dataset to pull data from", default = "..\..\Data\AnalysisData\testing5x5.csv")
+parser.add_argument("--dataset", type = str, help = "Which dataset to pull data from", default = "/usr4/spclpgm/ruihuang/gapinn/Data/AnalysisData/testing5x5.csv")
 parser.add_argument("--CL", type = float, help = "Confidence Level", default = 0.95)
 parser.add_argument("--device", type = str, help = "What device", default="cuda")
-parser.add_argument("--file", type = str, help = "-")
+parser.add_argument("--file", type = str, help = "-", default = "nyan.txt")
 args = parser.parse_args()
 class Generator(nn.Module):
     def __init__(self):  
@@ -33,7 +33,7 @@ def phyloss(dataf, model):
     zloss_list = []
     Re = 20000
     jacobian = torch.autograd.functional.jacobian(model, dataf)
-    contloss_list.append((jacobian[0][0] + jacobian[1][1] + jacobian[2][2]) ** 2)
+    contloss_list.append(1/len(dataf)*(jacobian[0][0] + jacobian[1][1] + jacobian[2][2]) ** 2)
     xhess = torch.autograd.functional.hessian(lambda x :model(x)[0], dataf)
     yhess = torch.autograd.functional.hessian(lambda x :model(x)[1], dataf)
     zhess = torch.autograd.functional.hessian(lambda x :model(x)[2], dataf)
