@@ -7,7 +7,12 @@ import torch.nn as nn
 parser = argparse.ArgumentParser(description="parserarg")
 parser.add_argument("--size", type = int, help = "How large it is", default = 75)
 parser.add_argument("--model", type = str, help = "Which model to use")
-parser.add_argument("--dataset", type = str, help = "Which dataset to pull data from", default = "/usr4/spclpgm/ruihuang/gapinn/Data/AnalysisData/testing5x5.csv")
+parser.add_argument(
+    "--dataset",
+    type=str,
+    help="Which dataset to pull data from",
+    default="data/testing5x5.csv"
+)
 parser.add_argument("--CL", type = float, help = "Confidence Level", default = 0.95)
 parser.add_argument("--device", type = str, help = "What device", default="cuda")
 parser.add_argument("--file", type = str, help = "-", default = "nyan.txt")
@@ -61,7 +66,11 @@ df = pd.read_csv(args.dataset)
 df = df.sample(n = args.size)
 input = df[['x', 'y', 'z', 't']]
 output = df[['u', 'v', 'w', 'p']]
-device = torch.device('cuda')
+
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+if device.type == "cpu":
+    print("CUDA not available, using CPU")
+
 input_tensor = torch.tensor(input.values, dtype=torch.float32)
 input_tensor = input_tensor.to(device)
 output_tensor = torch.tensor(output.values, dtype=torch.float32)
