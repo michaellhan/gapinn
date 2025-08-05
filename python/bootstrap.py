@@ -6,13 +6,8 @@ import torch
 import torch.nn as nn
 parser = argparse.ArgumentParser(description="parserarg")
 parser.add_argument("--size", type = int, help = "How large it is", default = 75)
-parser.add_argument("--model", type = str, help = "Which model to use")
-parser.add_argument(
-    "--dataset",
-    type=str,
-    help="Which dataset to pull data from",
-    default="data/testing5x5.csv"
-)
+parser.add_argument("--model", type = str, help = "Which model to use", default = "models/GA.pth")
+parser.add_argument("--dataset", type=str, help="Which dataset to pull data from", default="data/testing5x5.csv")
 parser.add_argument("--CL", type = float, help = "Confidence Level", default = 0.95)
 parser.add_argument("--device", type = str, help = "What device", default="cuda")
 parser.add_argument("--file", type = str, help = "-", default = "nyan.txt")
