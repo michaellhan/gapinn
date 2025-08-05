@@ -1,5 +1,8 @@
 # runs everything: trains all 8 models, generates confidence intervals
 
+# DON'T TOUCH NOTHING CHANGED NOTHING WORKS
+
+'''
 import subprocess
 with open("data/rmses.txt", "w") as Fi:
     Fi.write("")
@@ -40,3 +43,4 @@ for G in range(2):
             subprocess.run(["python", "train.py","--funky", str(F), "--GA", str(G), "--PW", str(P), "--file", f, "--label", label,"--recorder", "data/rmses.txt"])
             subprocess.run(["python", "bootstrap.py", "--model", f, "--file", "CI2.txt"])
 subprocess.run(["python", "plotter.py", "--fread", "CI2.txt", "--rw", "rmse_CI2.png", "-pw", "phyloss_CI2.png"])
+'''
