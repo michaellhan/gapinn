@@ -18,7 +18,7 @@ parser.add_argument(
     default="auto",
     help="‘auto’ picks mps on macOS, cuda on Windows/Linux, else CPU"
 )
-parser.add_argument("--file", type = str, help = "-", default = "confidence.txt")
+parser.add_argument("--file", type = str, help = "-", default = "data/confidence.txt")
 args = parser.parse_args()
 class Generator(nn.Module):
     def __init__(self):  
