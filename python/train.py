@@ -1,3 +1,5 @@
+# trains a given model
+
 import argparse
 import torch
 import torch.nn as nn
