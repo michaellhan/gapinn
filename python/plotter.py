@@ -2,9 +2,9 @@ import argparse
 import matplotlib.pyplot as plt
 import numpy as np
 parser = argparse.ArgumentParser(description="parserarg")
-parser.add_argument("--fread", type = str, help = "-")
-parser.add_argument("--rw", type = str, help = "-")
-parser.add_argument('--pw', type = str, help = "-")
+parser.add_argument("--fread", type = str, help = "-", default="data/CI.txt")
+parser.add_argument("--rw", type = str, help = "-", default="graphs/physloss_CI.png")
+parser.add_argument('--pw', type = str, help = "-", default="graphs/rmse_CI.png")
 args = parser.parse_args()
 upper_r = np.array([])
 lower_r = np.array([])
