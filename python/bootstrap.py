@@ -9,8 +9,14 @@ parser.add_argument("--size", type = int, help = "How large it is", default = 75
 parser.add_argument("--model", type = str, help = "Which model to use", default = "models/GA.pth")
 parser.add_argument("--dataset", type=str, help="Which dataset to pull data from", default="data/testing5x5.csv")
 parser.add_argument("--CL", type = float, help = "Confidence Level", default = 0.95)
-parser.add_argument("--device", type = str, help = "What device", default="cuda")
-parser.add_argument("--file", type = str, help = "-", default = "nyan.txt")
+parser.add_argument(
+    "--device",
+    type=str,
+    choices=["auto", "cuda", "mps", "cpu"],
+    default="auto",
+    help="‘auto’ picks mps on macOS, cuda on Windows/Linux, else CPU"
+)
+parser.add_argument("--file", type = str, help = "-", default = "confidence.txt")
 args = parser.parse_args()
 class Generator(nn.Module):
     def __init__(self):  
@@ -62,17 +68,25 @@ df = df.sample(n = args.size)
 input = df[['x', 'y', 'z', 't']]
 output = df[['u', 'v', 'w', 'p']]
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-if device.type == "cpu":
-    print("CUDA not available, using CPU")
+if args.device == "auto":
+    if torch.backends.mps.is_available():
+        device = torch.device("mps")
+    elif torch.cuda.is_available():
+        device = torch.device("cuda")
+    else:
+        device = torch.device("cpu")
+else:
+    device = torch.device(args.device)
+print(f"Using device: {device}")
 
 input_tensor = torch.tensor(input.values, dtype=torch.float32)
 input_tensor = input_tensor.to(device)
 output_tensor = torch.tensor(output.values, dtype=torch.float32)
 output_tensor = output_tensor.to(device)
 model = Generator()
+state_dict = torch.load(args.model, map_location=device)
+model.load_state_dict(state_dict)
 model = model.to(device)
-model.load_state_dict(torch.load(args.model))
 rse = []
 phyl = []
 for i in range(args.size):
