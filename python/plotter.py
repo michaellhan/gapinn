@@ -18,9 +18,9 @@ pinn_pos = df.index[df['model'] == 'PINN'][0]
 above_idx = list(range(pinn_pos - 4, pinn_pos))
 below_idx = list(range(pinn_pos + 1, pinn_pos + 4))
 
-color_above = '#2ca02c'
+color_above = "#42cf1b"
 color_pinn  = '#1f77b4'
-color_below = '#d62728'
+color_below = "#a90e0e"
 
 colors = []
 for i in range(len(df)):
